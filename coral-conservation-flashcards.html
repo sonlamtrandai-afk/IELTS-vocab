@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coral Conservation Vocabulary</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal:#0f766e; --teal-light:#14b8a6; --teal-bg:#ecfeff; --teal-border:#99f6e4; --teal-dark:#115e59;
+    --green:#2f9e44; --green-bg:#ebfbee;
+    --red:#c92a2a; --red-bg:#fff5f5;
+    --blue:#1971c2; --gray:#495057; --muted:#adb5bd; --text:#212529;
+    --radius:14px; --radius-lg:20px; --shadow:0 4px 20px rgba(15,118,110,0.13);
+  }
+  body { font-family:'Nunito',sans-serif; background:var(--teal-bg); color:var(--text); min-height:100vh; padding:0 0 74px; }
+  .header { background:linear-gradient(135deg,#0f766e 0%,#14b8a6 100%); padding:24px 16px; text-align:center; position:relative; overflow:hidden; }
+  .header::before { content:''; position:absolute; top:-45px; right:-35px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.1); }
+  .header h1 { font-size:22px; font-weight:800; color:#fff; margin-bottom:5px; }
+  .header p { font-size:13px; color:rgba(255,255,255,0.88); font-weight:700; }
+
+  .progress-wrap { background:#fff; padding:12px 20px; border-bottom:1px solid var(--teal-border); display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+  .progress-label { font-size:12px; font-weight:800; color:var(--teal); white-space:nowrap; }
+  .progress-bar-bg { flex:1; height:7px; background:var(--teal-border); border-radius:99px; overflow:hidden; }
+  .progress-bar-fill { height:100%; background:linear-gradient(90deg,#0f766e,#14b8a6); border-radius:99px; transition:width .35s ease; width:0%; }
+  .progress-count { font-size:12px; font-weight:800; color:var(--gray); white-space:nowrap; }
+
+  .mode-bar { display:flex; gap:8px; padding:14px 16px 0; justify-content:center; flex-wrap:wrap; }
+  .mode-btn { padding:8px 16px; border-radius:99px; border:1.5px solid var(--teal-border); background:#fff; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; color:var(--gray); cursor:pointer; transition:.18s; }
+  .mode-btn:hover { border-color:var(--teal-light); color:var(--teal); }
+  .mode-btn.active { background:#ccfbf1; border-color:var(--teal); color:var(--teal); }
+
+  #mode-cards { display:block; }
+  #mode-quiz, #mode-match { display:none; }
+
+  .tabs-wrap { padding:12px 16px 0; overflow-x:auto; display:flex; gap:8px; scrollbar-width:none; }
+  .tabs-wrap::-webkit-scrollbar { display:none; }
+  .tab-btn { flex-shrink:0; padding:7px 14px; border-radius:99px; border:1.5px solid var(--teal-border); background:#fff; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; color:var(--gray); cursor:pointer; transition:.18s; white-space:nowrap; }
+  .tab-btn:hover { border-color:var(--teal-light); color:var(--teal); }
+  .tab-btn.active { background:var(--teal); border-color:var(--teal); color:#fff; }
+
+  .fc-container { padding:20px 16px; max-width:760px; margin:0 auto; }
+  .fc-counter { text-align:center; font-size:13px; color:var(--gray); margin-bottom:12px; font-weight:800; }
+  .fc-scene { perspective:1200px; width:100%; cursor:pointer; margin-bottom:18px; }
+  .fc-inner { position:relative; width:100%; height:310px; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.4,0,.2,1); border-radius:var(--radius-lg); }
+  .fc-scene.flipped .fc-inner { transform:rotateY(180deg); }
+  .fc-face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:var(--radius-lg); box-shadow:var(--shadow); display:flex; overflow:hidden; }
+  .fc-front { background:#fff; border:1.5px solid var(--teal-border); justify-content:center; align-items:center; padding:28px; text-align:center; }
+  .fc-front.learned { border-color:var(--green); background:var(--green-bg); }
+  .fc-front-content { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .fc-learned-badge { background:var(--green); color:#fff; font-size:10px; font-weight:800; padding:4px 11px; border-radius:99px; letter-spacing:.5px; display:none; }
+  .fc-front.learned .fc-learned-badge { display:inline-block; }
+  .fc-word { font-size:28px; font-weight:800; color:var(--teal); line-height:1.2; word-break:break-word; }
+  .fc-front.learned .fc-word { color:var(--green); }
+  .fc-flip-hint { font-size:12px; color:var(--muted); font-weight:800; }
+  .fc-back { background:#fff; border:1.5px solid var(--teal); transform:rotateY(180deg); padding:24px; align-items:center; }
+  .fc-back-content { width:100%; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .fc-back-label { font-size:10px; font-weight:800; color:var(--teal); text-transform:uppercase; letter-spacing:1px; }
+  .fc-meaning-en { font-size:17px; font-weight:800; color:var(--text); line-height:1.35; background:#f8ffff; border-left:4px solid var(--teal-light); padding:9px 12px; border-radius:10px; }
+  .fc-meaning-vi { font-size:18px; font-weight:800; color:var(--teal-dark); line-height:1.35; background:#ccfbf1; padding:9px 12px; border-radius:10px; }
+  .fc-note { font-size:12px; color:var(--gray); font-weight:700; background:#fff; border-radius:10px; padding:8px 10px; border:1px solid var(--teal-border); }
+  .fc-example { font-size:14px; color:var(--blue); font-weight:700; font-style:italic; line-height:1.4; }
+  .fc-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .fc-nav-btn { width:46px; height:46px; border-radius:50%; border:1.5px solid var(--teal-border); background:#fff; color:var(--teal); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.15s; flex-shrink:0; font-weight:800; }
+  .fc-nav-btn:hover:not(:disabled) { background:#ccfbf1; border-color:var(--teal); }
+  .fc-nav-btn:disabled { opacity:.35; cursor:default; }
+  .fc-learned-btn { flex:1; padding:12px; border-radius:99px; border:none; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; cursor:pointer; }
+  .fc-learned-btn.no { background:var(--green); color:#fff; }
+  .fc-learned-btn.yes { background:var(--red); color:#fff; }
+
+  .quiz-container { padding:20px 16px; max-width:650px; margin:0 auto; }
+  .quiz-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; font-size:13px; font-weight:800; color:var(--gray); }
+  .quiz-q-num { background:var(--teal); color:#fff; padding:4px 12px; border-radius:99px; font-size:12px; font-weight:800; }
+  .quiz-card { background:#fff; border-radius:var(--radius-lg); padding:26px 22px; box-shadow:var(--shadow); border:1.5px solid var(--teal-border); margin-bottom:18px; text-align:center; }
+  .quiz-prompt-label { font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:10px; }
+  .quiz-word { font-size:23px; font-weight:800; color:var(--teal); margin-bottom:6px; line-height:1.3; }
+  .quiz-example { font-size:13px; color:var(--gray); font-style:italic; font-weight:700; }
+  .quiz-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .quiz-opt { padding:13px 16px; border-radius:var(--radius); border:1.5px solid var(--teal-border); background:#fff; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; color:var(--text); cursor:pointer; transition:.15s; text-align:left; line-height:1.35; }
+  .quiz-opt:hover:not(:disabled) { border-color:var(--teal-light); background:#ecfeff; }
+  .quiz-opt.correct { border-color:var(--green); background:var(--green-bg); color:var(--green); }
+  .quiz-opt.wrong { border-color:var(--red); background:var(--red-bg); color:var(--red); }
+  .quiz-opt:disabled { cursor:default; }
+  .quiz-feedback { text-align:center; font-size:14px; font-weight:800; padding:10px 16px; border-radius:var(--radius); margin-bottom:14px; display:none; }
+  .quiz-feedback.show { display:block; }
+  .quiz-feedback.correct { background:var(--green-bg); color:var(--green); }
+  .quiz-feedback.wrong { background:var(--red-bg); color:var(--red); }
+  .quiz-next-btn { width:100%; padding:13px; border-radius:var(--radius); border:none; background:var(--teal); color:#fff; font-family:'Nunito',sans-serif; font-size:15px; font-weight:800; cursor:pointer; display:none; }
+  .quiz-next-btn.show { display:block; }
+  .quiz-next-btn:hover { background:var(--teal-dark); }
+  .quiz-score-card { background:#fff; border-radius:var(--radius-lg); padding:36px 24px; text-align:center; box-shadow:var(--shadow); border:1.5px solid var(--teal-border); }
+  .score-emoji { font-size:20px; font-weight:800; color:var(--teal); margin-bottom:12px; padding:10px 20px; background:#ccfbf1; border-radius:99px; display:inline-block; }
+  .score-num { font-size:40px; font-weight:800; color:var(--teal); }
+  .score-label { font-size:15px; font-weight:800; color:var(--gray); margin-bottom:20px; }
+  .score-retry { padding:12px 28px; border-radius:99px; border:none; background:var(--teal); color:#fff; font-family:'Nunito',sans-serif; font-size:15px; font-weight:800; cursor:pointer; }
+
+  .match-container { padding:20px 16px; max-width:760px; margin:0 auto; }
+  .match-header { text-align:center; margin-bottom:18px; }
+  .match-header h3 { font-size:17px; font-weight:800; color:var(--teal); margin-bottom:4px; }
+  .match-header p { font-size:13px; color:var(--gray); font-weight:700; }
+  .match-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .match-col { display:flex; flex-direction:column; gap:10px; }
+  .match-item { padding:12px 14px; border-radius:var(--radius); border:1.5px solid var(--teal-border); background:#fff; font-size:13px; font-weight:800; cursor:pointer; transition:.15s; min-height:54px; display:flex; align-items:center; line-height:1.35; }
+  .match-item.word { color:var(--teal); }
+  .match-item.meaning { color:var(--text); }
+  .match-item:hover:not(.matched):not(.selected) { border-color:var(--teal-light); background:#ecfeff; }
+  .match-item.selected { border-color:var(--teal); background:#ccfbf1; box-shadow:0 0 0 2px rgba(15,118,110,.18); }
+  .match-item.matched { border-color:var(--green); background:var(--green-bg); color:var(--green); cursor:default; opacity:.78; }
+  .match-item.wrong-flash { border-color:var(--red); background:var(--red-bg); }
+  .match-actions { margin-top:20px; display:flex; gap:10px; justify-content:center; }
+  .match-btn { padding:10px 24px; border-radius:99px; border:1.5px solid var(--teal); background:var(--teal); color:#fff; font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; cursor:pointer; }
+  .match-btn.outline { background:#fff; color:var(--teal); }
+  .match-complete { text-align:center; padding:28px; background:var(--green-bg); border-radius:var(--radius-lg); border:1.5px solid var(--green); display:none; margin-top:16px; }
+  .match-complete.show { display:block; }
+  .match-complete h3 { font-size:22px; font-weight:800; color:var(--green); margin-bottom:6px; }
+  .match-complete p { font-size:14px; color:var(--gray); font-weight:700; }
+
+  .stats-bar { background:#fff; border-top:1px solid var(--teal-border); padding:12px 20px; display:flex; gap:22px; justify-content:center; position:fixed; bottom:0; left:0; right:0; box-shadow:0 -2px 10px rgba(0,0,0,.06); z-index:100; }
+  .stat-item { display:flex; flex-direction:column; align-items:center; gap:1px; }
+  .stat-num { font-size:17px; font-weight:800; color:var(--teal); }
+  .stat-num.green { color:var(--green); }
+  .stat-label { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+
+  @media (max-width:600px) {
+    .header h1 { font-size:19px; }
+    .fc-inner { height:340px; }
+    .fc-word { font-size:24px; }
+    .fc-back { padding:18px; }
+    .fc-meaning-en, .fc-meaning-vi { font-size:15px; }
+    .quiz-options { grid-template-columns:1fr; }
+    .match-grid { grid-template-columns:1fr; }
+    .stats-bar { gap:16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Coral Conservation Vocabulary</h1>
+  <p>Flashcard • Trắc nghiệm • Nối từ</p>
+</div>
+
+<div class="progress-wrap">
+  <span class="progress-label">Đã thuộc</span>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <span class="progress-count" id="progressCount">0 / 22</span>
+</div>
+
+<div class="mode-bar">
+  <button class="mode-btn active" onclick="switchMode('cards')" id="btn-cards">Flashcard</button>
+  <button class="mode-btn" onclick="switchMode('quiz')" id="btn-quiz">Trắc nghiệm</button>
+  <button class="mode-btn" onclick="switchMode('match')" id="btn-match">Nối từ</button>
+</div>
+
+<div class="tabs-wrap" id="groupTabs"></div>
+
+<div id="mode-cards">
+  <div class="fc-container">
+    <div class="fc-counter" id="fcCounter">1 / 22</div>
+    <div class="fc-scene" id="fcScene" onclick="flipCard()">
+      <div class="fc-inner">
+        <div class="fc-face fc-front" id="fcFront">
+          <div class="fc-front-content">
+            <div class="fc-learned-badge" id="fcBadge">✓ ĐÃ THUỘC</div>
+            <div class="fc-word" id="fcWord"></div>
+            <div class="fc-flip-hint">Nhấn thẻ để xem nghĩa + ví dụ</div>
+          </div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-back-content">
+            <div class="fc-back-label">English meaning</div>
+            <div class="fc-meaning-en" id="fcMeaningEn"></div>
+            <div class="fc-back-label">Vietnamese meaning</div>
+            <div class="fc-meaning-vi" id="fcMeaningVi"></div>
+            <div class="fc-note" id="fcNote"></div>
+            <div class="fc-example" id="fcExample"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="fc-nav-btn" id="btnPrev" onclick="goCard(-1)">&#8592;</button>
+      <button class="fc-learned-btn no" id="fcLearnedBtn" onclick="toggleLearnedFC()">✓ Đã thuộc</button>
+      <button class="fc-nav-btn" id="btnNext" onclick="goCard(1)">&#8594;</button>
+    </div>
+  </div>
+</div>
+
+<div id="mode-quiz"><div class="quiz-container" id="quizContainer"></div></div>
+<div id="mode-match"><div class="match-container" id="matchContainer"></div></div>
+
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-num" id="statTotal">22</span><span class="stat-label">Tổng từ</span></div>
+  <div class="stat-item"><span class="stat-num green" id="statLearned">0</span><span class="stat-label">Đã thuộc</span></div>
+  <div class="stat-item"><span class="stat-num" id="statLeft">22</span><span class="stat-label">Còn lại</span></div>
+</div>
+
+<script>
+var VOCAB = [
+  {id:1,group:1,groupName:"People & Protection",word:"Conservationists",meaningEn:"people who protect nature and wildlife",meaningVi:"nhà bảo tồn thiên nhiên",note:"Thường dùng cho người bảo vệ môi trường, động vật hoặc hệ sinh thái.",example:"Conservationists are working to protect coral reefs."},
+  {id:2,group:1,groupName:"People & Protection",word:"conservation efforts",meaningEn:"actions to protect nature or wildlife",meaningVi:"nỗ lực bảo tồn",note:null,example:"Conservation efforts can help damaged reefs recover."},
+  {id:3,group:1,groupName:"People & Protection",word:"dismiss",meaningEn:"to reject or consider something unimportant",meaningVi:"bác bỏ; xem nhẹ",note:null,example:"Some people dismiss coral bleaching as a small problem."},
+  {id:4,group:2,groupName:"Coral Reef Features",word:"a giant artificial reef",meaningEn:"a very large man-made reef",meaningVi:"rạn san hô nhân tạo khổng lồ",note:"artificial = not natural; made by humans",example:"The old structure became a giant artificial reef."},
+  {id:5,group:2,groupName:"Coral Reef Features",word:"vivid green branching coral",meaningEn:"bright green coral shaped like branches",meaningVi:"san hô phân nhánh màu xanh rực rỡ",note:"vivid = very bright; branching = shaped like branches",example:"Divers admired the vivid green branching coral."},
+  {id:6,group:2,groupName:"Coral Reef Features",word:"yellow scroll",meaningEn:"yellow coral shaped like a rolled scroll",meaningVi:"san hô vàng dạng cuộn",note:null,example:"Yellow scroll coral added colour to the reef."},
+  {id:7,group:2,groupName:"Coral Reef Features",word:"blue ridge",meaningEn:"blue coral or reef shaped like a raised line",meaningVi:"gờ/rạn san hô xanh dạng sống lưng",note:null,example:"A blue ridge stretched across the seabed."},
+  {id:8,group:2,groupName:"Coral Reef Features",word:"majestic sights",meaningEn:"beautiful and impressive views",meaningVi:"cảnh tượng hùng vĩ",note:null,example:"Healthy coral reefs are majestic sights underwater."},
+  {id:9,group:3,groupName:"Coral Biology",word:"thrive in their presence",meaningEn:"grow or live well when they are present",meaningVi:"phát triển mạnh khi có sự hiện diện của chúng",note:"thrive = grow strongly / do very well",example:"Many small fish thrive in their presence."},
+  {id:10,group:3,groupName:"Coral Biology",word:"dedicated to the minuscule invertebrate creatures",meaningEn:"focused on very tiny animals without backbones",meaningVi:"dành cho các sinh vật không xương sống rất nhỏ",note:"minuscule = extremely small; invertebrate = no backbone",example:"The research is dedicated to the minuscule invertebrate creatures living in coral."},
+  {id:11,group:3,groupName:"Coral Biology",word:"composed of",meaningEn:"made up of",meaningVi:"được tạo thành từ",note:null,example:"Coral reefs are composed of many tiny organisms."},
+  {id:12,group:3,groupName:"Coral Biology",word:"tentacles for capturing small marine creatures",meaningEn:"long body parts used to catch small sea animals",meaningVi:"xúc tu dùng để bắt sinh vật biển nhỏ",note:"marine = related to the sea",example:"Corals use tentacles for capturing small marine creatures."},
+  {id:13,group:3,groupName:"Coral Biology",word:"transparent",meaningEn:"clear; able to be seen through",meaningVi:"trong suốt",note:null,example:"Some tiny sea creatures have transparent bodies."},
+  {id:14,group:3,groupName:"Coral Biology",word:"photosynthesising of the sun’s rays",meaningEn:"using sunlight to make food or energy",meaningVi:"quang hợp nhờ ánh nắng mặt trời",note:"More natural phrase: photosynthesising using the sun’s rays",example:"Algae survive by photosynthesising using the sun’s rays."},
+  {id:15,group:3,groupName:"Coral Biology",word:"This comfortable symbiotic relationship",meaningEn:"a helpful relationship between two living things",meaningVi:"mối quan hệ cộng sinh có lợi này",note:"symbiotic = two organisms live together and help each other",example:"This comfortable symbiotic relationship benefits both coral and algae."},
+  {id:16,group:4,groupName:"Threats & Damage",word:"in the form of thermal stress",meaningEn:"appearing as stress caused by heat",meaningVi:"dưới dạng căng thẳng nhiệt",note:"thermal = related to heat",example:"Coral damage often appears in the form of thermal stress."},
+  {id:17,group:4,groupName:"Threats & Damage",word:"triggering bleaching events",meaningEn:"causing coral to lose its colour",meaningVi:"gây ra hiện tượng tẩy trắng san hô",note:"trigger = cause something to happen",example:"Warmer seas are triggering bleaching events."},
+  {id:18,group:4,groupName:"Threats & Damage",word:"strip reefs of their colour",meaningEn:"remove the colour from reefs",meaningVi:"làm rạn san hô mất màu",note:"strip A of B = take B away from A",example:"Bleaching can strip reefs of their colour."},
+  {id:19,group:4,groupName:"Threats & Damage",word:"menaces",meaningEn:"serious threats or dangers",meaningVi:"mối đe dọa nghiêm trọng",note:null,example:"Pollution and climate change are menaces to coral reefs."},
+  {id:20,group:4,groupName:"Threats & Damage",word:"current changes",meaningEn:"changes in ocean water movement",meaningVi:"sự thay đổi dòng chảy",note:"current = the movement of water in the sea",example:"Current changes can disturb marine ecosystems."},
+  {id:21,group:4,groupName:"Threats & Damage",word:"massive chunks",meaningEn:"very large pieces",meaningVi:"những mảng/khối lớn",note:"massive = very large",example:"Storms broke massive chunks from the reef."},
+  {id:22,group:3,groupName:"Coral Biology",word:"spawn",meaningEn:"to produce eggs; to reproduce",meaningVi:"sinh sản; đẻ trứng",note:"In biology, spawn often means producing eggs in water.",example:"Corals spawn at certain times of the year."}
+];
+
+var TOTAL = VOCAB.length;
+var learned = new Set();
+var currentMode = 'cards';
+var currentGroup = 0;
+var fcIndex = 0;
+var fcFlipped = false;
+var quizQuestions = [], quizIndex = 0, quizScore = 0, quizAnswered = false;
+var matchPairs = [], matchSelected = null, matchedCount = 0;
+
+function filteredVocab() {
+  return currentGroup === 0 ? VOCAB : VOCAB.filter(function(v) { return v.group === currentGroup; });
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>'"]/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c];
+  });
+}
+
+function updateProgress() {
+  var n = learned.size;
+  document.getElementById('progressFill').style.width = (n / TOTAL * 100) + '%';
+  document.getElementById('progressCount').textContent = n + ' / ' + TOTAL;
+  document.getElementById('statTotal').textContent = TOTAL;
+  document.getElementById('statLearned').textContent = n;
+  document.getElementById('statLeft').textContent = TOTAL - n;
+}
+
+function getGroups() {
+  var gMap = {};
+  VOCAB.forEach(function(v) { if (!gMap[v.group]) gMap[v.group] = v.groupName; });
+  return Object.entries(gMap).map(function(e) { return {id:parseInt(e[0]), name:e[1]}; });
+}
+function buildTabs() {
+  var tabs = document.getElementById('groupTabs');
+  tabs.innerHTML = '';
+  var btn0 = document.createElement('button');
+  btn0.className = 'tab-btn active'; btn0.textContent = 'Tất cả';
+  btn0.setAttribute('data-g','0'); btn0.onclick = function() { selectGroup(0); };
+  tabs.appendChild(btn0);
+  getGroups().forEach(function(g) {
+    var btn = document.createElement('button');
+    btn.className = 'tab-btn'; btn.textContent = g.name;
+    btn.setAttribute('data-g', g.id); btn.onclick = function() { selectGroup(g.id); };
+    tabs.appendChild(btn);
+  });
+}
+function selectGroup(gid) {
+  currentGroup = gid; fcIndex = 0;
+  document.querySelectorAll('.tab-btn').forEach(function(b) {
+    b.classList.toggle('active', parseInt(b.getAttribute('data-g')) === gid);
+  });
+  if (currentMode === 'cards') renderFC();
+  else if (currentMode === 'quiz') renderQuiz();
+  else renderMatch();
+}
+
+function renderFC() {
+  var vocab = filteredVocab();
+  if (!vocab.length) return;
+  if (fcIndex >= vocab.length) fcIndex = 0;
+  var v = vocab[fcIndex];
+  var isLearned = learned.has(v.id);
+  document.getElementById('fcCounter').textContent = (fcIndex + 1) + ' / ' + vocab.length;
+  document.getElementById('fcWord').textContent = v.word;
+  document.getElementById('fcMeaningEn').textContent = v.meaningEn;
+  document.getElementById('fcMeaningVi').textContent = v.meaningVi;
+  var noteEl = document.getElementById('fcNote');
+  noteEl.textContent = v.note ? 'Note: ' + v.note : '';
+  noteEl.style.display = v.note ? '' : 'none';
+  document.getElementById('fcExample').textContent = 'Example: ' + v.example;
+  document.getElementById('fcFront').classList.toggle('learned', isLearned);
+  document.getElementById('fcBadge').style.display = isLearned ? 'inline-block' : 'none';
+  var btn = document.getElementById('fcLearnedBtn');
+  btn.textContent = isLearned ? '✕ Bỏ đánh dấu' : '✓ Đã thuộc';
+  btn.className = 'fc-learned-btn ' + (isLearned ? 'yes' : 'no');
+  document.getElementById('btnPrev').disabled = fcIndex === 0;
+  document.getElementById('btnNext').disabled = fcIndex === vocab.length - 1;
+  fcFlipped = false;
+  document.getElementById('fcScene').classList.remove('flipped');
+}
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fcScene').classList.toggle('flipped', fcFlipped);
+}
+function goCard(dir) {
+  var vocab = filteredVocab();
+  fcIndex = Math.max(0, Math.min(vocab.length - 1, fcIndex + dir));
+  renderFC();
+}
+function toggleLearnedFC() {
+  var v = filteredVocab()[fcIndex];
+  if (learned.has(v.id)) learned.delete(v.id); else learned.add(v.id);
+  updateProgress(); renderFC();
+}
+
+function buildQuiz() {
+  var vocab = filteredVocab();
+  var unlearned = vocab.filter(function(v){ return !learned.has(v.id); }).sort(function(){ return Math.random() - .5; });
+  var learnedList = vocab.filter(function(v){ return learned.has(v.id); }).sort(function(){ return Math.random() - .5; });
+  var all = unlearned.concat(learnedList).slice(0, Math.min(vocab.length, 10));
+  if (all.length === 0) all = vocab.slice().sort(function(){ return Math.random() - .5; }).slice(0, 10);
+  return all.map(function(v) {
+    var wrongs = VOCAB.filter(function(x) { return x.id !== v.id; })
+      .sort(function() { return Math.random() - .5; }).slice(0, 3).map(function(x) { return x.meaningVi; });
+    var opts = [v.meaningVi].concat(wrongs).sort(function() { return Math.random() - .5; });
+    return { vocab:v, opts:opts, correct:v.meaningVi };
+  });
+}
+function renderQuiz() {
+  quizQuestions = buildQuiz(); quizIndex = 0; quizScore = 0; quizAnswered = false;
+  renderQuizQ();
+}
+function renderQuizQ() {
+  var c = document.getElementById('quizContainer');
+  if (quizIndex >= quizQuestions.length) {
+    var pct = Math.round(quizScore / quizQuestions.length * 100);
+    var msg = pct >= 90 ? 'Xuất sắc!' : pct >= 70 ? 'Tốt lắm!' : pct >= 50 ? 'Cố lên!' : 'Ôn lại nhé!';
+    c.innerHTML = '<div class="quiz-score-card"><div class="score-emoji">'+msg+'</div><div class="score-num">'+quizScore+'/'+quizQuestions.length+'</div><div class="score-label">Điểm: '+pct+'%</div><button class="score-retry" onclick="renderQuiz()">Làm lại ↺</button></div>';
+    return;
+  }
+  var q = quizQuestions[quizIndex]; quizAnswered = false;
+  var optsHtml = q.opts.map(function(opt, i) {
+    return '<button class="quiz-opt" id="qopt'+i+'" onclick="pickOpt('+i+','+q.vocab.id+')">'+escapeHtml(opt)+'</button>';
+  }).join('');
+  c.innerHTML = '<div class="quiz-header"><span class="quiz-q-num">'+(quizIndex+1)+' / '+quizQuestions.length+'</span><span>Điểm: <strong>'+quizScore+'</strong></span></div>'+
+    '<div class="quiz-card"><div class="quiz-prompt-label">Chọn nghĩa tiếng Việt đúng</div><div class="quiz-word">'+escapeHtml(q.vocab.word)+'</div><div class="quiz-example">'+escapeHtml(q.vocab.example)+'</div></div>'+
+    '<div class="quiz-options">'+optsHtml+'</div>'+
+    '<div class="quiz-feedback" id="quizFeedback"></div>'+
+    '<button class="quiz-next-btn" id="quizNext" onclick="nextQ()">'+(quizIndex+1 < quizQuestions.length ? 'Câu tiếp →' : 'Xem kết quả →')+'</button>';
+}
+function pickOpt(i, vid) {
+  if (quizAnswered) return; quizAnswered = true;
+  var q = quizQuestions[quizIndex];
+  var fb = document.getElementById('quizFeedback');
+  document.querySelectorAll('.quiz-opt').forEach(function(b) { b.disabled = true; });
+  if (q.opts[i] === q.correct) {
+    document.getElementById('qopt'+i).classList.add('correct'); quizScore++;
+    fb.textContent = '✓ Chính xác!'; fb.className = 'quiz-feedback show correct';
+    learned.add(vid); updateProgress();
+  } else {
+    document.getElementById('qopt'+i).classList.add('wrong');
+    fb.textContent = '✗ Sai rồi! Đáp án: ' + q.correct; fb.className = 'quiz-feedback show wrong';
+    q.opts.forEach(function(opt, j) { if (opt === q.correct) document.getElementById('qopt'+j).classList.add('correct'); });
+  }
+  document.getElementById('quizNext').classList.add('show');
+}
+function nextQ() { quizIndex++; renderQuizQ(); }
+
+function renderMatch() {
+  var vocab = filteredVocab().slice().sort(function() { return Math.random() - .5; }).slice(0, 8);
+  matchPairs = vocab; matchSelected = null; matchedCount = 0;
+  var words = vocab.slice().sort(function() { return Math.random() - .5; });
+  var meanings = vocab.slice().sort(function() { return Math.random() - .5; });
+  var c = document.getElementById('matchContainer');
+  c.innerHTML = '<div class="match-header"><h3>Nối từ với nghĩa đúng</h3><p>Nhấn một từ rồi nhấn nghĩa tương ứng</p></div>'+
+    '<div class="match-grid"><div class="match-col">'+
+    words.map(function(v) { return '<div class="match-item word" data-id="'+v.id+'" data-type="word" onclick="matchClick(this)">'+escapeHtml(v.word)+'</div>'; }).join('')+
+    '</div><div class="match-col">'+
+    meanings.map(function(v) { return '<div class="match-item meaning" data-id="'+v.id+'" data-type="meaning" onclick="matchClick(this)">'+escapeHtml(v.meaningVi)+'</div>'; }).join('')+
+    '</div></div><div class="match-complete" id="matchComplete"><h3>★ Hoàn thành!</h3><p>Bạn đã nối đúng tất cả!</p></div>'+
+    '<div class="match-actions"><button class="match-btn outline" onclick="renderMatch()">↺ Làm lại</button></div>';
+}
+function matchClick(el) {
+  if (el.classList.contains('matched')) return;
+  if (!matchSelected) {
+    document.querySelectorAll('.match-item.selected').forEach(function(e) { e.classList.remove('selected'); });
+    el.classList.add('selected'); matchSelected = el;
+  } else {
+    if (el === matchSelected) { el.classList.remove('selected'); matchSelected = null; return; }
+    var a = matchSelected, b = el;
+    var aId = parseInt(a.dataset.id), bId = parseInt(b.dataset.id);
+    if (aId === bId && a.dataset.type !== b.dataset.type) {
+      a.classList.remove('selected'); a.classList.add('matched'); b.classList.add('matched');
+      matchedCount++; learned.add(aId); updateProgress();
+      if (matchedCount === matchPairs.length) setTimeout(function() { document.getElementById('matchComplete').classList.add('show'); }, 250);
+    } else {
+      a.classList.add('wrong-flash'); b.classList.add('wrong-flash');
+      setTimeout(function() { a.classList.remove('wrong-flash','selected'); b.classList.remove('wrong-flash'); }, 500);
+    }
+    matchSelected = null;
+  }
+}
+
+function switchMode(mode) {
+  currentMode = mode; fcIndex = 0;
+  ['cards','quiz','match'].forEach(function(m) {
+    document.getElementById('mode-'+m).style.display = m === mode ? 'block' : 'none';
+    document.getElementById('btn-'+m).classList.toggle('active', m === mode);
+  });
+  if (mode === 'cards') renderFC();
+  else if (mode === 'quiz') renderQuiz();
+  else renderMatch();
+}
+
+buildTabs(); renderFC(); updateProgress();
+</script>
+</body>
+</html>
